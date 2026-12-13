@@ -490,6 +490,21 @@ def construir_contexto(twins):
             else:
                 contexto.pop(f"{short_id}.{chave}", None)
 
+        # Indexa caminhos JSON Pointer completos preservando exatamente o nome de cada feature real
+        for feat_name, feat_obj in (t.get("features") or {}).items():
+            if not isinstance(feat_obj, dict):
+                continue
+            for chave, valor in (feat_obj.get("properties") or {}).items():
+                if "timestamp" in chave.lower() or valor in [None, ""]:
+                    continue
+                if isinstance(valor, bool):
+                    val_limpo = 1.0 if valor else 0.0
+                elif isinstance(valor, str) and valor.lower() in ["true", "false"]:
+                    val_limpo = 1.0 if valor.lower() == "true" else 0.0
+                else:
+                    val_limpo = valor
+                contexto[f"{thing_id}#/features/{feat_name}/properties/{chave}"] = [val_limpo]
+
     return contexto
 
 
@@ -511,19 +526,18 @@ def avaliar_expressao(expressao, contexto):
             return valores[0] if isinstance(valores, list) and len(valores) == 1 else valores
 
         if ":" in expressao:
-            # Preserva estritamente o namespace explícito (ex.: outro:room1 != sensores:room1)
+            # Referências JSON Pointer (#/features/<feature>/properties/<prop>) exigem correspondência exata do caminho completo
+            if "#/features/" in expressao:
+                raise KeyError(f"Referência qualificada de sensor não encontrada no contexto: '{expressao}'")
+
+            # Preserva estritamente o namespace explícito (incluindo namespaces com ponto como org.example)
             prefixo_ns, resto = expressao.split(":", 1)
-            if "#/features/" in resto:
-                thing_curto, caminho = resto.split("#", 1)
-                prop = caminho.rstrip("/").split("/")[-1]
-                chave_ns = f"{prefixo_ns}:{thing_curto}.{prop}"
-            else:
-                partes_ns = resto.split(".")
-                chave_ns = f"{prefixo_ns}:{partes_ns[0]}.{partes_ns[-1]}" if len(partes_ns) >= 2 else ""
+            partes_ns = resto.split(".")
+            chave_ns = f"{prefixo_ns}:{partes_ns[0]}.{partes_ns[-1]}" if len(partes_ns) >= 2 else ""
             if chave_ns and chave_ns in contexto:
                 valores = contexto[chave_ns]
                 return valores[0] if isinstance(valores, list) and len(valores) == 1 else valores
-            if "#/features/" in expressao or re.fullmatch(r"[A-Za-z0-9_-]+:[A-Za-z0-9_.-]+", expressao):
+            if re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]*:[A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+", expressao):
                 raise KeyError(f"Referência qualificada de sensor não encontrada no contexto: '{expressao}'")
             return expressao
 
