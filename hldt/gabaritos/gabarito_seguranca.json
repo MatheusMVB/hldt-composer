@@ -1,0 +1,327 @@
+{
+  "nome_gabarito": "Gabarito Segurança do Trabalho - Humano-Ambiente",
+  "dominio": "seguranca_humano_ambiente",
+  "descricao": "Padrão-ouro determinístico para avaliação de segurança ocupacional combinando ambiente (temperatura 17-35°C, ruído <=90dB, luminosidade 300-1000, gases <=200) e saúde do operador (batimento 60-100 bpm, temperatura corporal 36.0-37.5°C, oximetria >=95%).",
+  "propriedade_principal": "status_seguranca_geral",
+  "tolerancia_numerica": 0.01,
+  "sensores_obrigatorios": [
+    "sensores:ambiente.valores.temperatura_c",
+    "sensores:ambiente.valores.ruido_sonoro",
+    "sensores:ambiente.valores.luminosidade",
+    "sensores:ambiente.valores.presenca_gases",
+    "sensores:humano.valores.batimento_cardiaco",
+    "sensores:humano.valores.temperatura_corporal",
+    "sensores:humano.valores.oximetria"
+  ],
+  "subobjetivos_esperados": [
+    {
+      "nome": "alerta_ambiente",
+      "descricao": "Detecção de risco ambiental (temperatura fora de 17-35, ruído > 90, luminosidade fora de 300-1000 ou gases > 200)"
+    },
+    {
+      "nome": "alerta_humano",
+      "descricao": "Detecção de risco fisiológico do operador (batimento fora de 60-100, temperatura corporal fora da faixa padrão ou oximetria < 95)"
+    },
+    {
+      "nome": "status_seguranca_geral",
+      "descricao": "Decisão combinada de segurança do trabalho humano-ambiente (alerta se ambiente OU humano estiver em risco)"
+    }
+  ],
+  "ast_padrao": {
+    "tipo_arquitetura": "Composto",
+    "foco_aplicado": "Gêmeo digital Humano-ambiente com foco na segurança do trabalho. Gere indicações sobre a segurança. Leve em conta os limites de temperatura de 17-35 graus, para o ruído de até 90 decibeis, para a luminosidade de 300 a 1000 lumens, e para a presença de gases, superior a 200 para o ambiente, para a segurança humana leve em conta os valores padrões",
+    "hldt_config": {
+      "id": "sensores:HLDT_GABARITO_SEGURANCA",
+      "propriedades_virtuais": [
+        {
+          "nome": "alerta_temperatura_ambiente",
+          "categoria": "Analitica",
+          "descricao_semantica": "Temperatura ambiente fora de 17-35 graus.",
+          "expressao": {
+            "funcao": "ou_logico",
+            "argumentos": [
+              {
+                "funcao": "menor_que",
+                "argumentos": [
+                  {"ref": "sensores:ambiente#/features/environment/properties/temperatura_c"},
+                  {"literal": 17}
+                ]
+              },
+              {
+                "funcao": "maior_que",
+                "argumentos": [
+                  {"ref": "sensores:ambiente#/features/environment/properties/temperatura_c"},
+                  {"literal": 35}
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "nome": "alerta_ruido_ambiente",
+          "categoria": "Analitica",
+          "descricao_semantica": "Ruído ambiente acima de 90 dB.",
+          "expressao": {
+            "funcao": "maior_que",
+            "argumentos": [
+              {"ref": "sensores:ambiente#/features/environment/properties/ruido_sonoro"},
+              {"literal": 90}
+            ]
+          }
+        },
+        {
+          "nome": "alerta_luminosidade_ambiente",
+          "categoria": "Analitica",
+          "descricao_semantica": "Luminosidade fora de 300-1000.",
+          "expressao": {
+            "funcao": "ou_logico",
+            "argumentos": [
+              {
+                "funcao": "menor_que",
+                "argumentos": [
+                  {"ref": "sensores:ambiente#/features/environment/properties/luminosidade"},
+                  {"literal": 300}
+                ]
+              },
+              {
+                "funcao": "maior_que",
+                "argumentos": [
+                  {"ref": "sensores:ambiente#/features/environment/properties/luminosidade"},
+                  {"literal": 1000}
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "nome": "alerta_gases_ambiente",
+          "categoria": "Analitica",
+          "descricao_semantica": "Presença de gases superior a 200.",
+          "expressao": {
+            "funcao": "maior_que",
+            "argumentos": [
+              {"ref": "sensores:ambiente#/features/environment/properties/presenca_gases"},
+              {"literal": 200}
+            ]
+          }
+        },
+        {
+          "nome": "alerta_ambiente",
+          "categoria": "Analitica",
+          "descricao_semantica": "Qualquer alerta ambiental ativo.",
+          "expressao": {
+            "funcao": "ou_logico",
+            "argumentos": [
+              {"virtual": "alerta_temperatura_ambiente"},
+              {"virtual": "alerta_ruido_ambiente"},
+              {"virtual": "alerta_luminosidade_ambiente"},
+              {"virtual": "alerta_gases_ambiente"}
+            ]
+          }
+        },
+        {
+          "nome": "alerta_batimento_humano",
+          "categoria": "Analitica",
+          "descricao_semantica": "Batimento cardíaco fora de 60-100 bpm.",
+          "expressao": {
+            "funcao": "ou_logico",
+            "argumentos": [
+              {
+                "funcao": "menor_que",
+                "argumentos": [
+                  {"ref": "sensores:humano#/features/environment/properties/batimento_cardiaco"},
+                  {"literal": 60}
+                ]
+              },
+              {
+                "funcao": "maior_que",
+                "argumentos": [
+                  {"ref": "sensores:humano#/features/environment/properties/batimento_cardiaco"},
+                  {"literal": 100}
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "nome": "alerta_temperatura_corporal",
+          "categoria": "Analitica",
+          "descricao_semantica": "Temperatura corporal fora de 36.0-37.5 C.",
+          "expressao": {
+            "funcao": "ou_logico",
+            "argumentos": [
+              {
+                "funcao": "menor_que",
+                "argumentos": [
+                  {"ref": "sensores:humano#/features/environment/properties/temperatura_corporal"},
+                  {"literal": 36.0}
+                ]
+              },
+              {
+                "funcao": "maior_que",
+                "argumentos": [
+                  {"ref": "sensores:humano#/features/environment/properties/temperatura_corporal"},
+                  {"literal": 37.5}
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "nome": "alerta_oximetria_humana",
+          "categoria": "Analitica",
+          "descricao_semantica": "Oximetria abaixo de 95%.",
+          "expressao": {
+            "funcao": "menor_que",
+            "argumentos": [
+              {"ref": "sensores:humano#/features/environment/properties/oximetria"},
+              {"literal": 95}
+            ]
+          }
+        },
+        {
+          "nome": "alerta_humano",
+          "categoria": "Analitica",
+          "descricao_semantica": "Qualquer alerta humano ativo.",
+          "expressao": {
+            "funcao": "ou_logico",
+            "argumentos": [
+              {"virtual": "alerta_batimento_humano"},
+              {"virtual": "alerta_temperatura_corporal"},
+              {"virtual": "alerta_oximetria_humana"}
+            ]
+          }
+        },
+        {
+          "nome": "status_seguranca_geral",
+          "categoria": "Sintese Textual",
+          "descricao_semantica": "Status geral de segurança combinando ambiente e operador.",
+          "expressao": {
+            "funcao": "condicional",
+            "argumentos": [
+              {
+                "funcao": "ou_logico",
+                "argumentos": [
+                  {"virtual": "alerta_ambiente"},
+                  {"virtual": "alerta_humano"}
+                ]
+              },
+              {"literal": "ALERTA"},
+              {"literal": "SEGURO"}
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "cenarios_teste": [
+    {
+      "nome": "1. Todos Seguros (Ambiente Normal e Humano Saudável)",
+      "estado_esperado": "SEGURO",
+      "twins": [
+        {
+          "thingId": "sensores:ambiente",
+          "features": {"environment": {"properties": {"id_ambiente": "ROOM-01", "temperatura_c": 24.0, "ruido_sonoro": 55.0, "luminosidade": 500.0, "presenca_gases": 100.0}}}
+        },
+        {
+          "thingId": "sensores:humano",
+          "features": {"environment": {"properties": {"id_usuario": "OPERADOR-01", "batimento_cardiaco": 76.0, "temperatura_corporal": 36.7, "oximetria": 98.0}}}
+        },
+        {
+          "thingId": "sensores:human_smart_watch",
+          "features": {"environment": {"properties": {"heart_rate": 76.0, "temperature": 36.7, "oxygen_saturation": 98.0}}}
+        }
+      ]
+    },
+    {
+      "nome": "2. Alerta de Gases (Snapshot Real: Gases = 393.67 > 200)",
+      "estado_esperado": "ALERTA",
+      "twins": [
+        {
+          "thingId": "sensores:ambiente",
+          "features": {"environment": {"properties": {"id_ambiente": "ROOM-01", "temperatura_c": 23.67, "ruido_sonoro": 50.54, "luminosidade": 334.12, "presenca_gases": 393.67}}}
+        },
+        {
+          "thingId": "sensores:humano",
+          "features": {"environment": {"properties": {"id_usuario": "OPERADOR-01", "batimento_cardiaco": 84.0, "temperatura_corporal": 36.65, "oximetria": 99.0}}}
+        },
+        {
+          "thingId": "sensores:human_smart_watch",
+          "features": {"environment": {"properties": {"heart_rate": 84.0, "temperature": 36.65, "oxygen_saturation": 99.0}}}
+        }
+      ]
+    },
+    {
+      "nome": "3. Alerta de Temperatura Ambiente Alta (39.0 C > 35 C)",
+      "estado_esperado": "ALERTA",
+      "twins": [
+        {
+          "thingId": "sensores:ambiente",
+          "features": {"environment": {"properties": {"id_ambiente": "ROOM-01", "temperatura_c": 39.0, "ruido_sonoro": 50.0, "luminosidade": 500.0, "presenca_gases": 80.0}}}
+        },
+        {
+          "thingId": "sensores:humano",
+          "features": {"environment": {"properties": {"id_usuario": "OPERADOR-01", "batimento_cardiaco": 75.0, "temperatura_corporal": 36.6, "oximetria": 98.0}}}
+        },
+        {
+          "thingId": "sensores:human_smart_watch",
+          "features": {"environment": {"properties": {"heart_rate": 75.0, "temperature": 36.6, "oxygen_saturation": 98.0}}}
+        }
+      ]
+    },
+    {
+      "nome": "4. Alerta de Ruído Excessivo (96.0 dB > 90 dB)",
+      "estado_esperado": "ALERTA",
+      "twins": [
+        {
+          "thingId": "sensores:ambiente",
+          "features": {"environment": {"properties": {"id_ambiente": "ROOM-01", "temperatura_c": 24.0, "ruido_sonoro": 96.0, "luminosidade": 500.0, "presenca_gases": 80.0}}}
+        },
+        {
+          "thingId": "sensores:humano",
+          "features": {"environment": {"properties": {"id_usuario": "OPERADOR-01", "batimento_cardiaco": 75.0, "temperatura_corporal": 36.6, "oximetria": 98.0}}}
+        },
+        {
+          "thingId": "sensores:human_smart_watch",
+          "features": {"environment": {"properties": {"heart_rate": 75.0, "temperature": 36.6, "oxygen_saturation": 98.0}}}
+        }
+      ]
+    },
+    {
+      "nome": "5. Alerta de Luminosidade Baixa (150 lumens < 300 lumens)",
+      "estado_esperado": "ALERTA",
+      "twins": [
+        {
+          "thingId": "sensores:ambiente",
+          "features": {"environment": {"properties": {"id_ambiente": "ROOM-01", "temperatura_c": 24.0, "ruido_sonoro": 55.0, "luminosidade": 150.0, "presenca_gases": 80.0}}}
+        },
+        {
+          "thingId": "sensores:humano",
+          "features": {"environment": {"properties": {"id_usuario": "OPERADOR-01", "batimento_cardiaco": 75.0, "temperatura_corporal": 36.6, "oximetria": 98.0}}}
+        },
+        {
+          "thingId": "sensores:human_smart_watch",
+          "features": {"environment": {"properties": {"heart_rate": 75.0, "temperature": 36.6, "oxygen_saturation": 98.0}}}
+        }
+      ]
+    },
+    {
+      "nome": "6. Alerta Fisiológico Humano (Taquicardia 135 bpm, Febre 38.6 C, Hipóxia 89%)",
+      "estado_esperado": "ALERTA",
+      "twins": [
+        {
+          "thingId": "sensores:ambiente",
+          "features": {"environment": {"properties": {"id_ambiente": "ROOM-01", "temperatura_c": 24.0, "ruido_sonoro": 55.0, "luminosidade": 500.0, "presenca_gases": 80.0}}}
+        },
+        {
+          "thingId": "sensores:humano",
+          "features": {"environment": {"properties": {"id_usuario": "OPERADOR-01", "batimento_cardiaco": 135.0, "temperatura_corporal": 38.6, "oximetria": 89.0}}}
+        },
+        {
+          "thingId": "sensores:human_smart_watch",
+          "features": {"environment": {"properties": {"heart_rate": 135.0, "temperature": 38.6, "oxygen_saturation": 89.0}}}
+        }
+      ]
+    }
+  ]
+}

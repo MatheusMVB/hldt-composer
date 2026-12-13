@@ -1,0 +1,21 @@
+# Variáveis de ambiente com credenciais e API keys (NUNCA subir para o GitHub)
+.env
+**/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Saídas temporárias e backups de execuções HLDT/Ditto
+hldt/backups_ditto/
+hldt/saidas_baterias_validadas/
+hldt/Testes/
+*.ast.json
+
+# Arquivos de sistema / IDE
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,24 @@
+[
+  {
+    "thingId": "sensores:ambiente",
+    "attributes": {
+      "tipo": "simples",
+      "descricao": "Ambiente de trabalho do operador",
+      "dicionario_metadados": {
+        "temperatura_c": {"descricao": "Temperatura do ar", "unidade": "°C"}
+      }
+    },
+    "features": {"environment": {"properties": {"temperatura_c": 24.5}}}
+  },
+  {
+    "thingId": "sensores:humano",
+    "attributes": {
+      "tipo": "simples",
+      "descricao": "Operador presente no ambiente de trabalho",
+      "dicionario_metadados": {
+        "batimento_cardiaco": {"descricao": "Frequência cardíaca", "unidade": "bpm"}
+      }
+    },
+    "features": {"environment": {"properties": {"batimento_cardiaco": 72}}}
+  }
+]

@@ -1,0 +1,75 @@
+{
+  "tipo_arquitetura": "Composto",
+  "foco_aplicado": "Compor leituras do ambiente e do operador. Sinalizar temperatura ambiente fora de 17 a 35 °C, sem classificação clínica do operador.",
+  "observacoes": ["Os limites de temperatura são parâmetros deste exemplo, sem validação normativa."],
+  "hldt_config": {
+    "id": "sensores:HLDT_1",
+    "propriedades_virtuais": [
+      {
+        "nome": "resumo_leituras",
+        "categoria": "Síntese",
+        "descricao_semantica": "Integra a indicação ambiental e as leituras do ambiente e do operador.",
+        "expressao": {
+          "funcao": "concatenar",
+          "argumentos": [
+            {"virtual": "indicacao_ambiente"},
+            {"literal": "Temperatura ambiente:"},
+            {"virtual": "temperatura_ambiente_c"},
+            {"literal": "°C; frequência cardíaca:"},
+            {"virtual": "frequencia_cardiaca_bpm"},
+            {"literal": "bpm"}
+          ]
+        }
+      },
+      {
+        "nome": "indicacao_ambiente",
+        "categoria": "Indicação ambiental",
+        "descricao_semantica": "Mensagem baseada exclusivamente no intervalo de temperatura deste exemplo.",
+        "expressao": {
+          "funcao": "condicional",
+          "argumentos": [
+            {"virtual": "temperatura_fora_intervalo"},
+            {"literal": "TEMPERATURA FORA DO INTERVALO."},
+            {"literal": "TEMPERATURA NO INTERVALO."}
+          ]
+        }
+      },
+      {
+        "nome": "temperatura_fora_intervalo",
+        "categoria": "Regra ambiental",
+        "descricao_semantica": "Retorna 1 se a temperatura for menor que 17 ou maior que 35 °C; extremos incluídos no intervalo.",
+        "expressao": {
+          "funcao": "ou_logico",
+          "argumentos": [
+            {"funcao": "menor_que", "argumentos": [{"virtual": "temperatura_ambiente_c"}, {"literal": 17}]},
+            {"funcao": "maior_que", "argumentos": [{"virtual": "temperatura_ambiente_c"}, {"literal": 35}]}
+          ]
+        }
+      },
+      {
+        "nome": "temperatura_ambiente_c",
+        "categoria": "Métrica de ambiente",
+        "descricao_semantica": "Temperatura do ar em graus Celsius, agregada da fonte ambiente.",
+        "expressao": {
+          "funcao": "media",
+          "argumentos": [{"ref": "sensores:ambiente#/features/environment/properties/temperatura_c"}]
+        }
+      },
+      {
+        "nome": "frequencia_cardiaca_bpm",
+        "categoria": "Métrica do operador",
+        "descricao_semantica": "Leitura de frequência cardíaca do operador em bpm; não aplica regra clínica.",
+        "expressao": {
+          "funcao": "ultimo_valor",
+          "argumentos": [{"ref": "sensores:humano#/features/environment/properties/batimento_cardiaco"}]
+        }
+      },
+      {
+        "nome": "momento_atualizacao",
+        "categoria": "Metadado",
+        "descricao_semantica": "Instante da avaliação da composição.",
+        "expressao": {"funcao": "tempo_atual", "argumentos": []}
+      }
+    ]
+  }
+}

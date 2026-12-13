@@ -1,0 +1,43 @@
+{
+  "tipo_arquitetura": "Composto",
+  "foco_aplicado": "Integrar leituras do operador e do ambiente, preservando as unidades e as fontes.",
+  "observacoes": ["Exemplo de composição e proveniência. Não define critérios de segurança ou avaliação clínica."],
+  "hldt_config": {
+    "id": "sensores:HLDT_1",
+    "propriedades_virtuais": [
+      {
+        "nome": "resumo_leituras",
+        "categoria": "Síntese textual",
+        "descricao_semantica": "Reúne temperatura ambiente e frequência cardíaca do operador.",
+        "expressao": {
+          "funcao": "concatenar",
+          "argumentos": [
+            {"literal": "Temperatura ambiente:"},
+            {"virtual": "temperatura_ambiente_c"},
+            {"literal": "°C; frequência cardíaca:"},
+            {"virtual": "frequencia_cardiaca_bpm"},
+            {"literal": "bpm"}
+          ]
+        }
+      },
+      {
+        "nome": "temperatura_ambiente_c",
+        "categoria": "Métrica de ambiente",
+        "descricao_semantica": "Temperatura do ar, em graus Celsius, da fonte ambiente.",
+        "expressao": {"ref": "sensores:ambiente#/features/environment/properties/temperatura_c"}
+      },
+      {
+        "nome": "frequencia_cardiaca_bpm",
+        "categoria": "Métrica do operador",
+        "descricao_semantica": "Frequência cardíaca, em bpm, da fonte humano.",
+        "expressao": {"ref": "sensores:humano#/features/environment/properties/batimento_cardiaco"}
+      },
+      {
+        "nome": "momento_atualizacao",
+        "categoria": "Metadado",
+        "descricao_semantica": "Timestamp do instante de avaliação do gêmeo.",
+        "expressao": {"funcao": "tempo_atual", "argumentos": []}
+      }
+    ]
+  }
+}

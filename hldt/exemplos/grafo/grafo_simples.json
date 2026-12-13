@@ -1,0 +1,161 @@
+{
+  "versao": 1,
+  "gerado_em": "2026-11-03T20:19:56.909047+00:00",
+  "foco": "",
+  "nos": [
+    {
+      "id": "thing:sensores:ambiente",
+      "tipo": "GemeoSimples",
+      "thingId": "sensores:ambiente",
+      "metadados": {
+        "tipo": "simples",
+        "descricao": "Ambiente de trabalho do operador",
+        "dicionario_metadados": {
+          "temperatura_c": {
+            "descricao": "Temperatura do ar",
+            "unidade": "°C"
+          }
+        }
+      }
+    },
+    {
+      "id": "sensores:ambiente#/features/environment/properties/temperatura_c",
+      "tipo": "PropriedadeFonte",
+      "thingId": "sensores:ambiente",
+      "feature": "environment",
+      "caminho": [
+        "features",
+        "environment",
+        "properties",
+        "temperatura_c"
+      ],
+      "json_pointer": "/features/environment/properties/temperatura_c",
+      "nome": "temperatura_c",
+      "valor_observado": 24.5,
+      "tipo_valor": "float"
+    },
+    {
+      "id": "thing:sensores:humano",
+      "tipo": "GemeoSimples",
+      "thingId": "sensores:humano",
+      "metadados": {
+        "tipo": "simples",
+        "descricao": "Operador presente no ambiente de trabalho",
+        "dicionario_metadados": {
+          "batimento_cardiaco": {
+            "descricao": "Frequência cardíaca",
+            "unidade": "bpm"
+          }
+        }
+      }
+    },
+    {
+      "id": "sensores:humano#/features/environment/properties/batimento_cardiaco",
+      "tipo": "PropriedadeFonte",
+      "thingId": "sensores:humano",
+      "feature": "environment",
+      "caminho": [
+        "features",
+        "environment",
+        "properties",
+        "batimento_cardiaco"
+      ],
+      "json_pointer": "/features/environment/properties/batimento_cardiaco",
+      "nome": "batimento_cardiaco",
+      "valor_observado": 72,
+      "tipo_valor": "int"
+    },
+    {
+      "id": "sensores:ambiente#/features/environment",
+      "tipo": "Feature",
+      "thingId": "sensores:ambiente",
+      "nome": "environment",
+      "caminho": [
+        "features",
+        "environment"
+      ],
+      "metadados": {}
+    },
+    {
+      "id": "sensores:humano#/features/environment",
+      "tipo": "Feature",
+      "thingId": "sensores:humano",
+      "nome": "environment",
+      "caminho": [
+        "features",
+        "environment"
+      ],
+      "metadados": {}
+    }
+  ],
+  "arestas": [
+    {
+      "origem": "thing:sensores:ambiente",
+      "relacao": "tem_feature",
+      "destino": "sensores:ambiente#/features/environment"
+    },
+    {
+      "origem": "sensores:ambiente#/features/environment",
+      "relacao": "possui",
+      "destino": "sensores:ambiente#/features/environment/properties/temperatura_c"
+    },
+    {
+      "origem": "thing:sensores:humano",
+      "relacao": "tem_feature",
+      "destino": "sensores:humano#/features/environment"
+    },
+    {
+      "origem": "sensores:humano#/features/environment",
+      "relacao": "possui",
+      "destino": "sensores:humano#/features/environment/properties/batimento_cardiaco"
+    }
+  ],
+  "formato": "grafo_gemeos_simples_v1",
+  "semantica": {
+    "tem_feature": "Gêmeo simples contém uma feature do Ditto.",
+    "possui": "Feature contém uma propriedade escalar identificada por JSON Pointer.",
+    "metadados": "Attributes da Thing e campos da feature são preservados sem inferir unidades ou relações."
+  },
+  "snapshot": [
+    {
+      "thingId": "sensores:ambiente",
+      "attributes": {
+        "tipo": "simples",
+        "descricao": "Ambiente de trabalho do operador",
+        "dicionario_metadados": {
+          "temperatura_c": {
+            "descricao": "Temperatura do ar",
+            "unidade": "°C"
+          }
+        }
+      },
+      "features": {
+        "environment": {
+          "properties": {
+            "temperatura_c": 24.5
+          }
+        }
+      }
+    },
+    {
+      "thingId": "sensores:humano",
+      "attributes": {
+        "tipo": "simples",
+        "descricao": "Operador presente no ambiente de trabalho",
+        "dicionario_metadados": {
+          "batimento_cardiaco": {
+            "descricao": "Frequência cardíaca",
+            "unidade": "bpm"
+          }
+        }
+      },
+      "features": {
+        "environment": {
+          "properties": {
+            "batimento_cardiaco": 72
+          }
+        }
+      }
+    }
+  ]
+}

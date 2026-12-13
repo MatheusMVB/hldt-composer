@@ -1,0 +1,504 @@
+{
+  "seguranca_humano_ambiente": {
+    "descricao": "Cenário de Segurança do Trabalho (Ambiente + Operador + Smartwatch)",
+    "policy": {
+      "policyId": "sensores:policy",
+      "entries": {
+        "owner": {
+          "subjects": {
+            "nginx:ditto": {
+              "type": "nginx basic auth user"
+            }
+          },
+          "resources": {
+            "thing:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            },
+            "policy:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            }
+          }
+        }
+      }
+    },
+    "twins": [
+      {
+        "thingId": "sensores:ambiente",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "id_ambiente": "Identificador único do ambiente monitorado",
+          "temperatura_c": "Indica a temperatura ambiente em graus Celsius (°C)",
+          "ruido_sonoro": "Indica o nível de ruído sonoro no ambiente em decibéis (dB)",
+          "luminosidade": "Indica o nível de luminosidade no ambiente em lux/lumens",
+          "presenca_gases": "Indica a concentração de gases no ambiente em ppm",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "id_ambiente": "ROOM-01",
+              "ruido_sonoro": 50.54,
+              "luminosidade": 334.12,
+              "temperatura_c": 23.67,
+              "presenca_gases": 393.67,
+              "timestamp": 1787530637.9219544
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:humano",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "id_usuario": "Identificador único do operador humano monitorado",
+          "batimento_cardiaco": "Indica a frequência cardíaca do operador em bpm",
+          "temperatura_corporal": "Indica a temperatura corporal do operador em graus Celsius (°C)",
+          "oximetria": "Indica a saturação de oxigênio no sangue em porcentagem (%)",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "id_usuario": "OPERADOR-01",
+              "batimento_cardiaco": 84,
+              "temperatura_corporal": 36.65,
+              "oximetria": 99,
+              "timestamp": 1787530637.9272785
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:human_smart_watch",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "temperature": "Indica a temperatura a temperatura do corpo humano",
+          "heart_rate": "Indica a frequência cardiaca",
+          "oxygen_saturation": "Indica a saturação de oxigênio no sangue em relação ao total"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "heart_rate": 84,
+              "temperature": 36.65,
+              "oxygen_saturation": 99,
+              "timestamp": 1793280410737
+            }
+          }
+        }
+      }
+    ]
+  },
+  "seguranca_sem_smartwatch": {
+    "descricao": "Cenário de Segurança do Trabalho apenas com Ambiente e Humano (2 gêmeos simples)",
+    "policy": {
+      "policyId": "sensores:policy",
+      "entries": {
+        "owner": {
+          "subjects": {
+            "nginx:ditto": {
+              "type": "nginx basic auth user"
+            }
+          },
+          "resources": {
+            "thing:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            },
+            "policy:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            }
+          }
+        }
+      }
+    },
+    "twins": [
+      {
+        "thingId": "sensores:ambiente",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "id_ambiente": "Identificador único do ambiente monitorado",
+          "temperatura_c": "Indica a temperatura ambiente em graus Celsius (°C)",
+          "ruido_sonoro": "Indica o nível de ruído sonoro no ambiente em decibéis (dB)",
+          "luminosidade": "Indica o nível de luminosidade no ambiente em lux/lumens",
+          "presenca_gases": "Indica a concentração de gases no ambiente em ppm",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "id_ambiente": "ROOM-01",
+              "ruido_sonoro": 50.54,
+              "luminosidade": 334.12,
+              "temperatura_c": 23.67,
+              "presenca_gases": 393.67,
+              "timestamp": 1787530637.9219544
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:humano",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "id_usuario": "Identificador único do operador humano monitorado",
+          "batimento_cardiaco": "Indica a frequência cardíaca do operador em bpm",
+          "temperatura_corporal": "Indica a temperatura corporal do operador em graus Celsius (°C)",
+          "oximetria": "Indica a saturação de oxigênio no sangue em porcentagem (%)",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "id_usuario": "OPERADOR-01",
+              "batimento_cardiaco": 84,
+              "temperatura_corporal": 36.65,
+              "oximetria": 99,
+              "timestamp": 1787530637.9272785
+            }
+          }
+        }
+      }
+    ]
+  },
+  "custo_fabrica": {
+    "descricao": "Cenário Financeiro / Custo Operacional de Fábrica (3 Máquinas + Custo Energia + Custo Operacional)",
+    "policy": {
+      "policyId": "sensores:policy",
+      "entries": {
+        "owner": {
+          "subjects": {
+            "nginx:ditto": {
+              "type": "nginx basic auth user"
+            }
+          },
+          "resources": {
+            "thing:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            },
+            "policy:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            }
+          }
+        }
+      }
+    },
+    "twins": [
+      {
+        "thingId": "sensores:custo_energia",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "valor_kwh_energia": "Indica o valor médio do kwh",
+          "bandeira": "Indica a taxa extra pela bandeira da tarifa de energia, em porcentagem",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "valor_kwh_energia": 0.87,
+              "bandeira": 60,
+              "timestamp": 1785647322.6766846
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:custo_operacional",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "preco_hora_maquina": "Indica o valor da hora máquina no momento",
+          "preco_medio_manutencao": "Indica o valor médio para a realização de manutenção em cada máquina",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "preco_hora_maquina": 0.26,
+              "preco_medio_manutencao": 72.87,
+              "timestamp": 1785647322.691444
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:machine1",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "temperatura_c": "Indica a temperatura média da máquina no momento",
+          "comsumo_de_energia_medio": "Indica o consumo de potencia da máquina",
+          "horas_trabalhadas": "Indica a quatidade de tempo da máquina trabalhada",
+          "necessiadade_de_manuntencao": "Indica a necessidade de manutencao",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "temperatura_c": 64.21,
+              "consumo_de_energia_medio": 628.22,
+              "horas_trabalhas": 5.741894307741358,
+              "necessidade_de_manutencao": true,
+              "timestamp": 1785647323.7041078
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:machine2",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "temperatura_c": "Indica a temperatura média da máquina no momento",
+          "comsumo_de_energia_medio": "Indica o consumo de potencia da máquina",
+          "horas_trabalhadas": "Indica a quatidade de tempo da máquina trabalhada",
+          "necessiadade_de_manuntencao": "Indica a necessidade de manutencao",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "temperatura_c": 65.87,
+              "consumo_de_energia_medio": 243.51,
+              "horas_trabalhas": 3.4442196663963562,
+              "necessidade_de_manutencao": true,
+              "timestamp": 1785647323.7159398
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:machine3",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "temperatura_c": "Indica a temperatura média da máquina no momento",
+          "comsumo_de_energia_medio": "Indica o consumo de potencia da máquina",
+          "horas_trabalhadas": "Indica a quatidade de tempo da máquina trabalhada",
+          "necessiadade_de_manuntencao": "Indica a necessidade de manutencao",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "temperatura_c": 99.76,
+              "consumo_de_energia_medio": 410.3,
+              "horas_trabalhas": 5.315369183198752,
+              "necessidade_de_manutencao": true,
+              "timestamp": 1785647323.7401052
+            }
+          }
+        }
+      }
+    ]
+  },
+  "salas_ambiente": {
+    "descricao": "Cenário Simples de Salas (room1, room2, room3)",
+    "policy": {
+      "policyId": "sensores:policy",
+      "entries": {
+        "owner": {
+          "subjects": {
+            "nginx:ditto": {
+              "type": "nginx basic auth user"
+            }
+          },
+          "resources": {
+            "thing:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            },
+            "policy:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            }
+          }
+        }
+      }
+    },
+    "twins": [
+      {
+        "thingId": "sensores:room1",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "temperatura_c": "Indica a temperatura média da sala no momento",
+          "luminosiade": "Indica a luminosidade da sala no momento",
+          "humidade_p": "Indica a humidade da sala em porcentagem no momento",
+          "qtd_pessoas": "Indica a quantidade de pessoas presentes na sala no momento",
+          "ruido_sonoro": "Indica a quantidade de ruido médio na sala no momento",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "temperatura_c": 22.5,
+              "luminosidade": 0.75,
+              "humidade_p": 55.0,
+              "qtd_pessoas": 3,
+              "ruido_sonoro": 45.0,
+              "timestamp": 1780000000.0
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:room2",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "temperatura_c": "Indica a temperatura média da sala no momento",
+          "luminosiade": "Indica a luminosidade da sala no momento",
+          "humidade_p": "Indica a humidade da sala em porcentagem no momento",
+          "qtd_pessoas": "Indica a quantidade de pessoas presentes na sala no momento",
+          "ruido_sonoro": "Indica a quantidade de ruido médio na sala no momento",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "temperatura_c": 24.1,
+              "luminosidade": 0.6,
+              "humidade_p": 60.0,
+              "qtd_pessoas": 2,
+              "ruido_sonoro": 50.0,
+              "timestamp": 1780000000.0
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:room3",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "temperatura_c": "Indica a temperatura média da sala no momento",
+          "luminosiade": "Indica a luminosidade da sala no momento",
+          "humidade_p": "Indica a humidade da sala em porcentagem no momento",
+          "qtd_pessoas": "Indica a quantidade de pessoas presentes na sala no momento",
+          "ruido_sonoro": "Indica a quantidade de ruido médio na sala no momento",
+          "timestamp": "Indica o momento da captura dos dados"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "temperatura_c": 21.8,
+              "luminosidade": 0.85,
+              "humidade_p": 52.0,
+              "qtd_pessoas": 4,
+              "ruido_sonoro": 42.0,
+              "timestamp": 1780000000.0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "Seguranca_trabalho": {
+    "descricao": "Segurança de trabalho, com gêmeos digitais de ambiente e humano",
+    "policy": {
+      "policyId": "sensores:policy",
+      "entries": {
+        "owner": {
+          "subjects": {
+            "nginx:ditto": {
+              "type": "nginx basic auth user"
+            }
+          },
+          "resources": {
+            "thing:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            },
+            "policy:/": {
+              "grant": [
+                "READ",
+                "WRITE"
+              ],
+              "revoke": []
+            }
+          }
+        }
+      }
+    },
+    "twins": [
+      {
+        "thingId": "sensores:ambiente",
+        "policyId": "sensores:policy",
+        "attributes": {},
+        "features": {
+          "environment": {
+            "properties": {
+              "id_ambiente": "ROOM-01",
+              "ruido_sonoro": 52.74,
+              "luminosidade": 343.4,
+              "temperatura_c": 23.01,
+              "presenca_gases": 169.4,
+              "timestamp": 1793276640.2673612
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:human_smart_watch",
+        "policyId": "sensores:policy",
+        "attributes": {
+          "temperature": "Indica a temperatura a temperatura do corpo humano",
+          "heart_rate": "Indica a frequência cardiaca",
+          "oxygen_saturation": "Indica a saturação de oxigênio no sangue em relação ao total"
+        },
+        "features": {
+          "environment": {
+            "properties": {
+              "timestamp": 1793280410737,
+              "heart_rate": 103,
+              "temperature": 32.88,
+              "oxygen_saturation": 84
+            }
+          }
+        }
+      },
+      {
+        "thingId": "sensores:humano",
+        "policyId": "sensores:policy",
+        "attributes": {},
+        "features": {
+          "environment": {
+            "properties": {
+              "id_usuario": "OPERADOR-01",
+              "batimento_cardiaco": 91,
+              "temperatura_corporal": 36.57,
+              "oximetria": 98,
+              "timestamp": 1793276639.273246
+            }
+          }
+        }
+      }
+    ]
+  }
+}

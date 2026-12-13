@@ -1,0 +1,18 @@
+services:
+  influxdb:
+    image: influxdb:latest
+    container_name: influxdb
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+      - influxdb-config:/etc/influxdb2
+    env_file:
+      - ../../.env
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+    restart: unless-stopped
+
+volumes:
+  influxdb-data:
+  influxdb-config:

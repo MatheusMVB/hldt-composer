@@ -1,0 +1,67 @@
+[
+  {
+    "thingId": "sensores:ambiente",
+    "policyId": "sensores:policy",
+    "attributes": {
+      "id_ambiente": "Identificador único do ambiente monitorado",
+      "temperatura_c": "Indica a temperatura ambiente em graus Celsius (°C)",
+      "ruido_sonoro": "Indica o nível de ruído sonoro no ambiente em decibéis (dB)",
+      "luminosidade": "Indica o nível de luminosidade no ambiente em lux/lumens",
+      "presenca_gases": "Indica a concentração de gases no ambiente em ppm",
+      "timestamp": "Indica o momento da captura dos dados"
+    },
+    "features": {
+      "environment": {
+        "properties": {
+          "id_ambiente": "ROOM-01",
+          "ruido_sonoro": 50.54,
+          "luminosidade": 334.12,
+          "temperatura_c": 23.67,
+          "presenca_gases": 393.67,
+          "timestamp": 1787530637.9219544
+        }
+      }
+    }
+  },
+  {
+    "thingId": "sensores:humano",
+    "policyId": "sensores:policy",
+    "attributes": {
+      "id_usuario": "Identificador único do operador humano monitorado",
+      "batimento_cardiaco": "Indica a frequência cardíaca do operador em bpm",
+      "temperatura_corporal": "Indica a temperatura corporal do operador em graus Celsius (°C)",
+      "oximetria": "Indica a saturação de oxigênio no sangue em porcentagem (%)",
+      "timestamp": "Indica o momento da captura dos dados"
+    },
+    "features": {
+      "environment": {
+        "properties": {
+          "id_usuario": "OPERADOR-01",
+          "batimento_cardiaco": 84,
+          "temperatura_corporal": 36.65,
+          "oximetria": 99,
+          "timestamp": 1787530637.9272785
+        }
+      }
+    }
+  },
+  {
+    "thingId": "sensores:human_smart_watch",
+    "policyId": "sensores:policy",
+    "attributes": {
+      "temperature": "Indica a temperatura a temperatura do corpo humano",
+      "heart_rate": "Indica a frequência cardiaca",
+      "oxygen_saturation": "Indica a saturação de oxigênio no sangue em relação ao total"
+    },
+    "features": {
+      "environment": {
+        "properties": {
+          "heart_rate": 84,
+          "temperature": 36.65,
+          "oxygen_saturation": 99,
+          "timestamp": 1793280410737
+        }
+      }
+    }
+  }
+]

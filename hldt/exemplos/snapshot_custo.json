@@ -1,0 +1,104 @@
+[
+  {
+    "thingId": "sensores:custo_energia",
+    "policyId": "sensores:policy",
+    "attributes": {
+      "valor_kwh_energia": "Indica o valor médio do kwh",
+      "bandeira": "Indica a taxa extra pela bandeira da tarifa de energia, em porcentagem",
+      "timestamp": "Indica o momento da captura dos dados"
+    },
+    "features": {
+      "environment": {
+        "properties": {
+          "valor_kwh_energia": 0.87,
+          "bandeira": 60,
+          "timestamp": 1785647322.6766846
+        }
+      }
+    }
+  },
+  {
+    "thingId": "sensores:custo_operacional",
+    "policyId": "sensores:policy",
+    "attributes": {
+      "preco_hora_maquina": "Indica o valor da hora máquina no momento",
+      "preco_medio_manutencao": "Indica o valor médio para a realização de manutenção em cada máquina",
+      "timestamp": "Indica o momento da captura dos dados"
+    },
+    "features": {
+      "environment": {
+        "properties": {
+          "preco_hora_maquina": 0.26,
+          "preco_medio_manutencao": 72.87,
+          "timestamp": 1785647322.691444
+        }
+      }
+    }
+  },
+  {
+    "thingId": "sensores:machine1",
+    "policyId": "sensores:policy",
+    "attributes": {
+      "temperatura_c": "Indica a temperatura média da máquina no momento",
+      "comsumo_de_energia_medio": "Indica o consumo de potencia da máquina",
+      "horas_trabalhadas": "Indica a quatidade de tempo da máquina trabalhada",
+      "necessiadade_de_manuntencao": "Indica a necessidade de manutencao",
+      "timestamp": "Indica o momento da captura dos dados"
+    },
+    "features": {
+      "environment": {
+        "properties": {
+          "temperatura_c": 64.21,
+          "consumo_de_energia_medio": 628.22,
+          "horas_trabalhas": 5.741894307741358,
+          "necessidade_de_manutencao": true,
+          "timestamp": 1785647323.7041078
+        }
+      }
+    }
+  },
+  {
+    "thingId": "sensores:machine2",
+    "policyId": "sensores:policy",
+    "attributes": {
+      "temperatura_c": "Indica a temperatura média da máquina no momento",
+      "comsumo_de_energia_medio": "Indica o consumo de potencia da máquina",
+      "horas_trabalhadas": "Indica a quatidade de tempo da máquina trabalhada",
+      "necessiadade_de_manuntencao": "Indica a necessidade de manutencao",
+      "timestamp": "Indica o momento da captura dos dados"
+    },
+    "features": {
+      "environment": {
+        "properties": {
+          "temperatura_c": 65.87,
+          "consumo_de_energia_medio": 243.51,
+          "horas_trabalhas": 3.4442196663963562,
+          "necessidade_de_manutencao": true,
+          "timestamp": 1785647323.7159398
+        }
+      }
+    }
+  },
+  {
+    "thingId": "sensores:machine3",
+    "policyId": "sensores:policy",
+    "attributes": {
+      "temperatura_c": "Indica a temperatura média da máquina no momento",
+      "comsumo_de_energia_medio": "Indica o consumo de potencia da máquina",
+      "horas_trabalhadas": "Indica a quatidade de tempo da máquina trabalhada",
+      "necessiadade_de_manuntencao": "Indica a necessidade de manutencao",
+      "timestamp": "Indica o momento da captura dos dados"
+    },
+    "features": {
+      "environment": {
+        "properties": {
+          "temperatura_c": 99.76,
+          "consumo_de_energia_medio": 410.3,
+          "horas_trabalhas": 5.315369183198752,
+          "necessidade_de_manutencao": true,
+          "timestamp": 1785647323.7401052
+        }
+      }
+    }
+  }
+]

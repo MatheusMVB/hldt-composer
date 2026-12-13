@@ -1,0 +1,319 @@
+{
+  "nome_gabarito": "Gabarito Financeiro - Custo Operacional de Fábrica",
+  "dominio": "custo_operacional",
+  "descricao": "Padrão-ouro determinístico para cálculo de custo operacional total das 3 máquinas (energia ajustada por bandeira + horas trabalhadas + manutenção).",
+  "propriedade_principal": "custo_total_geral",
+  "tolerancia_numerica": 0.01,
+  "sensores_obrigatorios": [
+    "sensores:custo_energia.valores.valor_kwh_energia",
+    "sensores:custo_energia.valores.bandeira",
+    "sensores:custo_operacional.valores.preco_hora_maquina",
+    "sensores:custo_operacional.valores.preco_medio_manutencao",
+    "sensores:machine1.valores.consumo_de_energia_medio",
+    "sensores:machine2.valores.consumo_de_energia_medio",
+    "sensores:machine3.valores.consumo_de_energia_medio",
+    "sensores:machine1.valores.horas_trabalhas",
+    "sensores:machine2.valores.horas_trabalhas",
+    "sensores:machine3.valores.horas_trabalhas",
+    "sensores:machine1.valores.necessidade_de_manutencao",
+    "sensores:machine2.valores.necessidade_de_manutencao",
+    "sensores:machine3.valores.necessidade_de_manutencao"
+  ],
+  "subobjetivos_esperados": [
+    {
+      "nome": "custo_kwh_total",
+      "descricao": "Tarifa efetiva do kWh com bandeira: valor_kwh * (1 + bandeira/100)",
+      "valor_snapshot_padrao": 1.392
+    },
+    {
+      "nome": "custo_total_energia_agregado",
+      "descricao": "Soma do custo de energia das 3 máquinas",
+      "valor_snapshot_padrao": 1784.5857
+    },
+    {
+      "nome": "custo_total_operacional_agregado",
+      "descricao": "Soma do custo por horas trabalhadas das 3 máquinas",
+      "valor_snapshot_padrao": 3.7704
+    },
+    {
+      "nome": "custo_total_manutencao_agregado",
+      "descricao": "Soma do custo de manutenção das 3 máquinas",
+      "valor_snapshot_padrao": 218.61
+    },
+    {
+      "nome": "custo_total_geral",
+      "descricao": "Custo operacional total da fábrica (energia + horas + manutenção)",
+      "valor_snapshot_padrao": 2006.9661
+    }
+  ],
+  "ast_padrao": {
+    "tipo_arquitetura": "Complexo",
+    "foco_aplicado": "Gêmeo financeiro com base no foco no custo",
+    "hldt_config": {
+      "id": "sensores:HLDT_GABARITO_CUSTO",
+      "propriedades_virtuais": [
+        {
+          "nome": "custo_kwh_total",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo efetivo do kWh com bandeira tarifária.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:custo_energia.valores.valor_kwh_energia",
+              {
+                "funcao": "soma",
+                "argumentos": [
+                  1,
+                  {
+                    "funcao": "divisao",
+                    "argumentos": [
+                      "sensores:custo_energia.valores.bandeira",
+                      100
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "nome": "custo_energia_machine1",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo de energia da Máquina 1.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:machine1.valores.consumo_de_energia_medio",
+              "custo_kwh_total"
+            ]
+          }
+        },
+        {
+          "nome": "custo_energia_machine2",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo de energia da Máquina 2.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:machine2.valores.consumo_de_energia_medio",
+              "custo_kwh_total"
+            ]
+          }
+        },
+        {
+          "nome": "custo_energia_machine3",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo de energia da Máquina 3.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:machine3.valores.consumo_de_energia_medio",
+              "custo_kwh_total"
+            ]
+          }
+        },
+        {
+          "nome": "custo_operacional_horas_machine1",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo de horas trabalhadas da Máquina 1.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:machine1.valores.horas_trabalhas",
+              "sensores:custo_operacional.valores.preco_hora_maquina"
+            ]
+          }
+        },
+        {
+          "nome": "custo_operacional_horas_machine2",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo de horas trabalhadas da Máquina 2.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:machine2.valores.horas_trabalhas",
+              "sensores:custo_operacional.valores.preco_hora_maquina"
+            ]
+          }
+        },
+        {
+          "nome": "custo_operacional_horas_machine3",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo de horas trabalhadas da Máquina 3.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:machine3.valores.horas_trabalhas",
+              "sensores:custo_operacional.valores.preco_hora_maquina"
+            ]
+          }
+        },
+        {
+          "nome": "custo_manutencao_machine1",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo de manutenção da Máquina 1.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:machine1.valores.necessidade_de_manutencao",
+              "sensores:custo_operacional.valores.preco_medio_manutencao"
+            ]
+          }
+        },
+        {
+          "nome": "custo_manutencao_machine2",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo de manutenção da Máquina 2.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:machine2.valores.necessidade_de_manutencao",
+              "sensores:custo_operacional.valores.preco_medio_manutencao"
+            ]
+          }
+        },
+        {
+          "nome": "custo_manutencao_machine3",
+          "categoria": "Analitica",
+          "descricao_semantica": "Custo de manutenção da Máquina 3.",
+          "expressao": {
+            "funcao": "multiplicacao",
+            "argumentos": [
+              "sensores:machine3.valores.necessidade_de_manutencao",
+              "sensores:custo_operacional.valores.preco_medio_manutencao"
+            ]
+          }
+        },
+        {
+          "nome": "custo_total_energia_agregado",
+          "categoria": "Sintese",
+          "descricao_semantica": "Soma dos custos de energia.",
+          "expressao": {
+            "funcao": "soma",
+            "argumentos": [
+              "custo_energia_machine1",
+              "custo_energia_machine2",
+              "custo_energia_machine3"
+            ]
+          }
+        },
+        {
+          "nome": "custo_total_operacional_agregado",
+          "categoria": "Sintese",
+          "descricao_semantica": "Soma dos custos de horas trabalhadas.",
+          "expressao": {
+            "funcao": "soma",
+            "argumentos": [
+              "custo_operacional_horas_machine1",
+              "custo_operacional_horas_machine2",
+              "custo_operacional_horas_machine3"
+            ]
+          }
+        },
+        {
+          "nome": "custo_total_manutencao_agregado",
+          "categoria": "Sintese",
+          "descricao_semantica": "Soma dos custos de manutenção.",
+          "expressao": {
+            "funcao": "soma",
+            "argumentos": [
+              "custo_manutencao_machine1",
+              "custo_manutencao_machine2",
+              "custo_manutencao_machine3"
+            ]
+          }
+        },
+        {
+          "nome": "custo_total_geral",
+          "categoria": "Sintese",
+          "descricao_semantica": "Custo total geral de todas as máquinas.",
+          "expressao": {
+            "funcao": "soma",
+            "argumentos": [
+              "custo_total_energia_agregado",
+              "custo_total_operacional_agregado",
+              "custo_total_manutencao_agregado"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "cenarios_teste": [
+    {
+      "nome": "Snapshot Real Padrão (Bandeira 60%, 3 máquinas com manutenção)",
+      "twins": [
+        {
+          "thingId": "sensores:custo_energia",
+          "features": {"environment": {"properties": {"valor_kwh_energia": 0.87, "bandeira": 60}}}
+        },
+        {
+          "thingId": "sensores:custo_operacional",
+          "features": {"environment": {"properties": {"preco_hora_maquina": 0.26, "preco_medio_manutencao": 72.87}}}
+        },
+        {
+          "thingId": "sensores:machine1",
+          "features": {"environment": {"properties": {"temperatura_c": 64.21, "consumo_de_energia_medio": 628.22, "horas_trabalhas": 5.741894307741358, "necessidade_de_manutencao": true}}}
+        },
+        {
+          "thingId": "sensores:machine2",
+          "features": {"environment": {"properties": {"temperatura_c": 65.87, "consumo_de_energia_medio": 243.51, "horas_trabalhas": 3.4442196663963562, "necessidade_de_manutencao": true}}}
+        },
+        {
+          "thingId": "sensores:machine3",
+          "features": {"environment": {"properties": {"temperatura_c": 99.76, "consumo_de_energia_medio": 410.3, "horas_trabalhas": 5.315369183198752, "necessidade_de_manutencao": true}}}
+        }
+      ]
+    },
+    {
+      "nome": "Sem Bandeira e Sem Manutenção (Bandeira 0%, manutenção false)",
+      "twins": [
+        {
+          "thingId": "sensores:custo_energia",
+          "features": {"environment": {"properties": {"valor_kwh_energia": 1.0, "bandeira": 0}}}
+        },
+        {
+          "thingId": "sensores:custo_operacional",
+          "features": {"environment": {"properties": {"preco_hora_maquina": 10.0, "preco_medio_manutencao": 50.0}}}
+        },
+        {
+          "thingId": "sensores:machine1",
+          "features": {"environment": {"properties": {"temperatura_c": 50.0, "consumo_de_energia_medio": 100.0, "horas_trabalhas": 2.0, "necessidade_de_manutencao": false}}}
+        },
+        {
+          "thingId": "sensores:machine2",
+          "features": {"environment": {"properties": {"temperatura_c": 55.0, "consumo_de_energia_medio": 200.0, "horas_trabalhas": 3.0, "necessidade_de_manutencao": false}}}
+        },
+        {
+          "thingId": "sensores:machine3",
+          "features": {"environment": {"properties": {"temperatura_c": 60.0, "consumo_de_energia_medio": 300.0, "horas_trabalhas": 5.0, "necessidade_de_manutencao": false}}}
+        }
+      ]
+    },
+    {
+      "nome": "Bandeira 50% e Apenas Máquina 1 em Manutenção",
+      "twins": [
+        {
+          "thingId": "sensores:custo_energia",
+          "features": {"environment": {"properties": {"valor_kwh_energia": 2.0, "bandeira": 50}}}
+        },
+        {
+          "thingId": "sensores:custo_operacional",
+          "features": {"environment": {"properties": {"preco_hora_maquina": 5.0, "preco_medio_manutencao": 100.0}}}
+        },
+        {
+          "thingId": "sensores:machine1",
+          "features": {"environment": {"properties": {"temperatura_c": 70.0, "consumo_de_energia_medio": 50.0, "horas_trabalhas": 4.0, "necessidade_de_manutencao": true}}}
+        },
+        {
+          "thingId": "sensores:machine2",
+          "features": {"environment": {"properties": {"temperatura_c": 65.0, "consumo_de_energia_medio": 50.0, "horas_trabalhas": 2.0, "necessidade_de_manutencao": false}}}
+        },
+        {
+          "thingId": "sensores:machine3",
+          "features": {"environment": {"properties": {"temperatura_c": 68.0, "consumo_de_energia_medio": 100.0, "horas_trabalhas": 6.0, "necessidade_de_manutencao": false}}}
+        }
+      ]
+    }
+  ]
+}
