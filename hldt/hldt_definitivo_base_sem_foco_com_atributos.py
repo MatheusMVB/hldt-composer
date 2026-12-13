@@ -454,12 +454,19 @@ def update_hldt(thing_id, propriedades_calculadas, config_ia, url_base=DITTO_URL
 def construir_contexto(twins):
     contexto = {}
     short_id_namespaces = {}
+    twins_simples = []
     for t in twins:
         thing_id = t.get("thingId", "")
         if "HLDT" in thing_id.upper():
             continue
-        short_id = thing_id.split(":")[-1] if ":" in thing_id else thing_id
+        twins_simples.append(t)
+        short_id = thing_id.split(":", 1)[1] if ":" in thing_id else thing_id
         short_id_namespaces.setdefault(short_id, set()).add(thing_id)
+
+    for t in twins_simples:
+        thing_id = t.get("thingId", "")
+        short_id = thing_id.split(":", 1)[1] if ":" in thing_id else thing_id
+        short_unico = len(short_id_namespaces[short_id]) == 1
         props = extrair_valores_limpos(t)
 
         for chave, valor in props.items():
@@ -469,10 +476,9 @@ def construir_contexto(twins):
 
             contexto[f"{thing_id}.valores.{chave}"] = [valor]
             contexto[f"{thing_id}.{chave}"] = [valor]
-            if len(short_id_namespaces[short_id]) == 1:
+            if short_unico:
+                contexto[f"{short_id}.valores.{chave}"] = [valor]
                 contexto[f"{short_id}.{chave}"] = [valor]
-            else:
-                contexto.pop(f"{short_id}.{chave}", None)
 
         for feat_name, feat_obj in (t.get("features") or {}).items():
             if not isinstance(feat_obj, dict):
@@ -509,30 +515,20 @@ def avaliar_expressao(expressao, contexto):
             return valores[0] if isinstance(valores, list) and len(valores) == 1 else valores
 
         if ":" in expressao:
-            if "#/features/" in expressao:
-                raise KeyError(f"Referência qualificada de sensor não encontrada no contexto: '{expressao}'")
-
-            prefixo_ns, resto = expressao.split(":", 1)
-            partes_ns = resto.split(".")
-            chave_ns = f"{prefixo_ns}:{partes_ns[0]}.{partes_ns[-1]}" if len(partes_ns) >= 2 else ""
-            if chave_ns and chave_ns in contexto:
-                valores = contexto[chave_ns]
-                return valores[0] if isinstance(valores, list) and len(valores) == 1 else valores
-            if re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]*:[A-Za-z0-9_-]+\.[A-Za-z0-9_.-]+", expressao):
+            if "#/features/" in expressao or re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]*:[A-Za-z0-9_.-]+\.[A-Za-z0-9_.-]+", expressao):
                 raise KeyError(f"Referência qualificada de sensor não encontrada no contexto: '{expressao}'")
             return expressao
-
-        partes = expressao.split(".")
-        if len(partes) >= 2:
-            chave_composta = f"{partes[0]}.{partes[-1]}"
-            if chave_composta in contexto:
-                valores = contexto[chave_composta]
-                return valores[0] if isinstance(valores, list) and len(valores) == 1 else valores
 
         try:
             return float(expressao)
         except ValueError:
-            if len(partes) >= 2 and all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", p) for p in partes):
+            partes = expressao.split(".")
+            if (
+                len(partes) >= 2
+                and re.match(r"^[A-Za-z_]", partes[0])
+                and re.match(r"^[A-Za-z_]", partes[-1])
+                and all(re.fullmatch(r"[A-Za-z0-9_-]+", p) for p in partes)
+            ):
                 raise KeyError(f"Referência qualificada de sensor não encontrada no contexto: '{expressao}'")
             return expressao
 
