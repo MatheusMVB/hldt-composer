@@ -453,11 +453,13 @@ def update_hldt(thing_id, propriedades_calculadas, config_ia, url_base=DITTO_URL
 
 def construir_contexto(twins):
     contexto = {}
+    short_id_namespaces = {}
     for t in twins:
         thing_id = t.get("thingId", "")
         if "HLDT" in thing_id.upper():
             continue
         short_id = thing_id.split(":")[-1] if ":" in thing_id else thing_id
+        short_id_namespaces.setdefault(short_id, set()).add(thing_id)
         props = extrair_valores_limpos(t)
 
         for chave, valor in props.items():
@@ -466,7 +468,11 @@ def construir_contexto(twins):
             contexto[chave].append(valor)
 
             contexto[f"{thing_id}.valores.{chave}"] = [valor]
-            contexto[f"{short_id}.{chave}"] = [valor]
+            contexto[f"{thing_id}.{chave}"] = [valor]
+            if len(short_id_namespaces[short_id]) == 1:
+                contexto[f"{short_id}.{chave}"] = [valor]
+            else:
+                contexto.pop(f"{short_id}.{chave}", None)
 
     return contexto
 
@@ -481,16 +487,30 @@ def avaliar_expressao(expressao, contexto):
             if isinstance(resultado, str):
                 return resultado
             return float(resultado) if resultado is not None else 0.0
-        print(f"[!] Função desconhecida na AST: {func_name}. Retornando 0.")
-        return 0.0
+        raise ValueError(f"Função desconhecida na AST: '{func_name}'")
 
     elif isinstance(expressao, str):
         if expressao in contexto:
             valores = contexto[expressao]
             return valores[0] if isinstance(valores, list) and len(valores) == 1 else valores
 
-        id_sem_namespace = expressao.split(":")[-1]
-        partes = id_sem_namespace.split(".")
+        if ":" in expressao:
+            prefixo_ns, resto = expressao.split(":", 1)
+            if "#/features/" in resto:
+                thing_curto, caminho = resto.split("#", 1)
+                prop = caminho.rstrip("/").split("/")[-1]
+                chave_ns = f"{prefixo_ns}:{thing_curto}.{prop}"
+            else:
+                partes_ns = resto.split(".")
+                chave_ns = f"{prefixo_ns}:{partes_ns[0]}.{partes_ns[-1]}" if len(partes_ns) >= 2 else ""
+            if chave_ns and chave_ns in contexto:
+                valores = contexto[chave_ns]
+                return valores[0] if isinstance(valores, list) and len(valores) == 1 else valores
+            if "#/features/" in expressao or re.fullmatch(r"[A-Za-z0-9_-]+:[A-Za-z0-9_.-]+", expressao):
+                raise KeyError(f"Referência qualificada de sensor não encontrada no contexto: '{expressao}'")
+            return expressao
+
+        partes = expressao.split(".")
         if len(partes) >= 2:
             chave_composta = f"{partes[0]}.{partes[-1]}"
             if chave_composta in contexto:
@@ -500,11 +520,7 @@ def avaliar_expressao(expressao, contexto):
         try:
             return float(expressao)
         except ValueError:
-            if (
-                "#/features/" in expressao
-                or re.fullmatch(r"[A-Za-z0-9_-]+:[A-Za-z0-9_.-]+", expressao)
-                or (len(partes) >= 2 and all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", p) for p in partes))
-            ):
+            if len(partes) >= 2 and all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", p) for p in partes):
                 raise KeyError(f"Referência qualificada de sensor não encontrada no contexto: '{expressao}'")
             return expressao
 
@@ -528,8 +544,7 @@ def executar_fusao(config, twins):
             novas_props[nome] = valor_final
             contexto_atual[nome] = [valor_final]
         except Exception as e:
-            print(f"[!] Erro ao avaliar a propriedade '{nome}': {e}")
-            novas_props[nome] = 0.0
+            raise RuntimeError(f"Erro ao avaliar a propriedade '{nome}': {e}") from e
 
     novas_props["timestamp_geracao"] = time.time()
     return novas_props
@@ -604,7 +619,11 @@ def main(argv=None):
     hldt_id_final = config["hldt_config"]["id"]
 
     if args.uma_vez:
-        resultado = executar_fusao(config, sensores_puros)
+        try:
+            resultado = executar_fusao(config, sensores_puros)
+        except Exception as e:
+            print(f"[-] Falha na avaliação da AST: {e}", file=sys.stderr)
+            return 1
         if args.publicar:
             ok = update_hldt(hldt_id_final, resultado, config)
             return 0 if ok else 1
@@ -619,8 +638,11 @@ def main(argv=None):
             itens_atualizados = fetch_data_from_ditto()
             twins_operacionais = filter_simple_twins(itens_atualizados)
             if twins_operacionais:
-                resultado = executar_fusao(config, twins_operacionais)
-                update_hldt(hldt_id_final, resultado, config)
+                try:
+                    resultado = executar_fusao(config, twins_operacionais)
+                    update_hldt(hldt_id_final, resultado, config)
+                except Exception as e:
+                    print(f"[!] Ciclo ignorado por erro na avaliação da AST: {e}", file=sys.stderr)
             time.sleep(args.intervalo)
     except KeyboardInterrupt:
         print("\n[*] Middleware finalizado.")

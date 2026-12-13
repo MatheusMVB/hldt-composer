@@ -154,10 +154,11 @@ def executar_bateria(args):
 
         pasta_rodada = pasta_artefatos / f"rodada_{num_rodada:02d}_tentativa_{tentativa_atual:02d}"
         pasta_rodada.mkdir(parents=True, exist_ok=True)
-        arquivo_ast = pasta_asts / f"execucao_{num_rodada:02d}.ast.json"
+        arquivo_ast_tentativa = pasta_rodada / f"execucao_{num_rodada:02d}_tentativa_{tentativa_atual:02d}.ast.json"
+        arquivo_ast_final = pasta_asts / f"execucao_{num_rodada:02d}.ast.json"
         arquivo_log = pasta_logs / f"execucao_{num_rodada:02d}_tentativa_{tentativa_atual:02d}.txt"
 
-        cmd, _ = montar_comando_execucao(script_path, args, pasta_rodada, arquivo_ast)
+        cmd, _ = montar_comando_execucao(script_path, args, pasta_rodada, arquivo_ast_tentativa)
         inicio = time.time()
         try:
             proc = subprocess.run(
@@ -182,10 +183,15 @@ def executar_bateria(args):
             encoding="utf-8",
         )
 
-        ast_obj, arq_ast_salvo = localizar_ast_da_rodada(pasta_rodada, arquivo_ast, saida_completa)
+        ast_obj, _ = localizar_ast_da_rodada(pasta_rodada, arquivo_ast_tentativa, saida_completa)
 
         if codigo_retorno == 0 and ast_obj is not None:
             sucessos_geracao += 1
+            arquivo_ast_final.write_text(
+                json.dumps(ast_obj, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            arq_ast_salvo = arquivo_ast_final
             if gabarito_custom:
                 gab = gabarito_custom
             elif args.gabarito == "auto":
