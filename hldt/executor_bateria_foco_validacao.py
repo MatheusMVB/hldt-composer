@@ -38,6 +38,15 @@ PROGRAMAS_DISPONIVEIS = {
 }
 
 
+def _decodificar_saida(valor):
+    """Converte stdout/stderr (str, bytes ou None) em str segura para concatenação."""
+    if valor is None:
+        return ""
+    if isinstance(valor, bytes):
+        return valor.decode("utf-8", errors="replace")
+    return str(valor)
+
+
 def montar_comando_execucao(script_path, args, pasta_rodada, arquivo_ast_saida):
     """Monta os argumentos de linha de comando adequados para cada versão definitiva."""
     nome_script = script_path.name
@@ -163,7 +172,9 @@ def executar_bateria(args):
             codigo_retorno = proc.returncode
         except subprocess.TimeoutExpired as exc:
             duracao = time.time() - inicio
-            saida_completa = (exc.stdout or "") + "\n[!] TIMEOUT EXPIRADO\n" + (exc.stderr or "")
+            stdout_txt = _decodificar_saida(exc.stdout)
+            stderr_txt = _decodificar_saida(exc.stderr)
+            saida_completa = stdout_txt + "\n[!] TIMEOUT EXPIRADO\n" + stderr_txt
             codigo_retorno = -1
 
         arquivo_log.write_text(
@@ -173,7 +184,7 @@ def executar_bateria(args):
 
         ast_obj, arq_ast_salvo = localizar_ast_da_rodada(pasta_rodada, arquivo_ast, saida_completa)
 
-        if ast_obj is not None:
+        if codigo_retorno == 0 and ast_obj is not None:
             sucessos_geracao += 1
             if gabarito_custom:
                 gab = gabarito_custom
@@ -197,7 +208,13 @@ def executar_bateria(args):
                 f"Veredito: {avaliacao['veredito']}"
             )
         else:
-            print(f"[-] Tentativa #{tentativa_atual} não produziu uma AST válida (código {codigo_retorno}).")
+            if codigo_retorno != 0 and ast_obj is not None:
+                print(
+                    f"[-] Tentativa #{tentativa_atual} terminou com erro (código {codigo_retorno}), "
+                    "apesar de ter gerado AST. Não contabilizada como sucesso."
+                )
+            else:
+                print(f"[-] Tentativa #{tentativa_atual} não produziu uma AST válida (código {codigo_retorno}).")
             if any(erro in saida_completa for erro in ("ApiKeyNotValid", "PERMISSION_DENIED")):
                 print("[!] Erro crítico de credencial da API detectado. Interrompendo bateria.")
                 break

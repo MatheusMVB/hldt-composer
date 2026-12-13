@@ -513,14 +513,17 @@ def avaliar_expressao(expressao, contexto):
                 valores = contexto[chave_composta]
                 return valores[0] if isinstance(valores, list) and len(valores) == 1 else valores
 
-        chave_real = partes[-1]
-        if chave_real in contexto:
-            valores = contexto[chave_real]
-            return valores[0] if isinstance(valores, list) and len(valores) == 1 else valores
-
         try:
             return float(expressao)
         except ValueError:
+            # Se a expressão parece referência qualificada a um sensor/gêmeo (ex.: sensores:machine999.valores.temperatura_c
+            # ou machine999.temperatura_c), não fazer fallback silencioso para o nome genérico da propriedade de outro gêmeo.
+            if (
+                "#/features/" in expressao
+                or re.fullmatch(r"[A-Za-z0-9_-]+:[A-Za-z0-9_.-]+", expressao)
+                or (len(partes) >= 2 and all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", p) for p in partes))
+            ):
+                raise KeyError(f"Referência qualificada de sensor não encontrada no contexto: '{expressao}'")
             return expressao
 
     if isinstance(expressao, bool):
@@ -644,7 +647,8 @@ def main(argv=None):
     if args.uma_vez:
         resultado = executar_fusao(config, sensores_puros)
         if args.publicar:
-            update_hldt(hldt_id_final, resultado, config, foco=foco_usuario)
+            ok = update_hldt(hldt_id_final, resultado, config, foco=foco_usuario)
+            return 0 if ok else 1
         else:
             payload = montar_payload_hldt(hldt_id_final, resultado, config, foco_usuario)
             print(f"[+] Gêmeo {payload['thingId']} calculado (modo local)! Valores: {resultado}")

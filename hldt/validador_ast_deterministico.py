@@ -687,6 +687,88 @@ def executar_ast_completa_no_cenario(ast_config, twins, instante=1700000000.0):
     return resultados
 
 
+def _extrair_limiares_por_sensor(arvore, destino=None):
+    """Coleta pares (sensor_canonico, limiar_numerico) em comparações da árvore canônica."""
+    if destino is None:
+        destino = {}
+    if not isinstance(arvore, dict) or "funcao" not in arvore:
+        return destino
+    op = arvore["funcao"]
+    args = arvore.get("argumentos", [])
+    if op in {"maior_que", "menor_que", "igual_a"} and len(args) == 2:
+        a, b = args
+        if isinstance(a, dict) and "sensor" in a and isinstance(b, dict) and isinstance(b.get("literal"), (int, float)):
+            destino.setdefault(a["sensor"], set()).add(float(b["literal"]))
+        elif isinstance(b, dict) and "sensor" in b and isinstance(a, dict) and isinstance(a.get("literal"), (int, float)):
+            destino.setdefault(b["sensor"], set()).add(float(a["literal"]))
+    for arg in args:
+        _extrair_limiares_por_sensor(arg, destino)
+    return destino
+
+
+def _aplicar_valor_sensor_em_twins(twins, sensor_canonico, valor):
+    """Atualiza o valor do sensor (e aliases equivalentes) em uma cópia da lista de Things."""
+    alvos = {sensor_canonico}
+    for alias, canon in ALIASES_SENSORES_EQUIVALENTES.items():
+        if canon == sensor_canonico:
+            alvos.add(alias)
+        elif alias == sensor_canonico:
+            alvos.add(canon)
+
+    alterou = False
+    for alvo in alvos:
+        if ".valores." not in alvo:
+            continue
+        thing_id, prop = alvo.split(".valores.", 1)
+        for t in twins:
+            if t.get("thingId") == thing_id:
+                props = t.get("features", {}).get("environment", {}).get("properties", {})
+                if prop in props:
+                    props[prop] = valor
+                    alterou = True
+    return alterou
+
+
+def gerar_cenarios_fronteira_automaticos(cenarios_base, arvore_gab, arvores_cand):
+    """Gera cenários determinísticos de fronteira em torno de todos os limiares do gabarito e da candidata."""
+    if not cenarios_base:
+        return []
+
+    # Escolhe o cenário base "normal/seguro" (cenário 0) como ponto de partida
+    twins_base = cenarios_base[0]["twins"]
+    limiares_por_sensor = _extrair_limiares_por_sensor(arvore_gab)
+    for arvore_c in arvores_cand.values():
+        _extrair_limiares_por_sensor(arvore_c, limiares_por_sensor)
+
+    cenarios_extras = []
+    vistos = set()
+
+    for sensor in sorted(limiares_por_sensor.keys()):
+        limiares = sorted(limiares_por_sensor[sensor])
+        pontos = set()
+        for t in limiares:
+            eps = 0.5 if abs(t) >= 20 else (0.1 if abs(t) >= 2 else 0.05)
+            pontos.add(round(t - eps, 4))
+            pontos.add(round(t, 4))
+            pontos.add(round(t + eps, 4))
+        for t1, t2 in zip(limiares, limiares[1:]):
+            pontos.add(round((t1 + t2) / 2.0, 4))
+
+        for val_teste in sorted(pontos):
+            chave = (sensor, val_teste)
+            if chave in vistos:
+                continue
+            vistos.add(chave)
+            twins_clone = copy.deepcopy(twins_base)
+            if _aplicar_valor_sensor_em_twins(twins_clone, sensor, val_teste):
+                cenarios_extras.append({
+                    "nome": f"Fronteira {sensor.split('.')[-1]}={val_teste}",
+                    "twins": twins_clone,
+                })
+
+    return cenarios_extras
+
+
 def verificar_equivalencia_funcional(vetores_cand, vetores_gab, dominio, tolerancia=0.01):
     """Compara o vetor de saídas da propriedade candidata com o do gabarito nos cenários de teste."""
     if not vetores_gab or len(vetores_cand) != len(vetores_gab):
@@ -709,16 +791,15 @@ def verificar_equivalencia_funcional(vetores_cand, vetores_gab, dominio, toleran
         }
 
     # Caso 2: Domínio Lógico / Classificação de Segurança (suporta 0/1, invertido 1/0, ou textos simbólicos)
-    # No gabarito de segurança, cenário 0 é "SEGURO" e cenários 1..5 são "ALERTA"
     idx_seguros = [i for i, v in enumerate(vetores_gab) if str(v).upper() in {"SEGURO", "NORMAL", "0", "0.0"}]
     idx_alertas = [i for i in range(n) if i not in idx_seguros]
 
     valores_seguros = {str(vetores_cand[i]).strip() for i in idx_seguros}
     valores_alertas = {str(vetores_cand[i]).strip() for i in idx_alertas}
 
-    # Para ser funcionalmente equivalente, o valor produzido no(s) cenário(s) seguro(s)
-    # deve ser disjunto dos valores produzidos nos cenários de alerta!
-    if len(valores_seguros) == 1 and valores_seguros.isdisjoint(valores_alertas):
+    # Para ser funcionalmente equivalente, o valor produzido em todos os cenários seguros
+    # deve ser único e estritamente disjunto dos valores produzidos em todos os cenários de alerta!
+    if len(valores_seguros) == 1 and valores_alertas and valores_seguros.isdisjoint(valores_alertas):
         val_seg = next(iter(valores_seguros))
         modo = "particao_booleana_ou_textual_exata"
         if val_seg in {"1", "1.0", "True"}:
@@ -733,11 +814,12 @@ def verificar_equivalencia_funcional(vetores_cand, vetores_gab, dominio, toleran
             "modo_equivalencia": modo,
         }
 
-    # Calcula quantos cenários de alerta se distinguiram do cenário seguro
-    if valores_seguros:
+    # Calcula taxa de acerto consistente sobre cenários seguros e de alerta
+    if idx_seguros:
         val_seg_ref = str(vetores_cand[idx_seguros[0]]).strip()
-        acertos = 1 + sum(1 for i in idx_alertas if str(vetores_cand[i]).strip() != val_seg_ref)
-        taxa = round(acertos / n, 4)
+        acertos_seg = sum(1 for i in idx_seguros if str(vetores_cand[i]).strip() == val_seg_ref)
+        acertos_alerta = sum(1 for i in idx_alertas if str(vetores_cand[i]).strip() != val_seg_ref)
+        taxa = round((acertos_seg + acertos_alerta) / n, 4)
     else:
         taxa = 0.0
 
@@ -782,23 +864,29 @@ def validar_ast_contra_gabarito(ast_candidata, gabarito):
         props_gab_map[nome_alvo_gab], props_gab_map, mapa_sensores
     )
 
-    # Executa o gabarito em todos os cenários
-    vetores_gab_por_prop = {}
-    for cenario in cenarios:
-        res_gab = executar_ast_completa_no_cenario(gabarito["ast_padrao"], cenario["twins"])
-        for k, v in res_gab.items():
-            vetores_gab_por_prop.setdefault(k, []).append(v)
-    vetor_gab_principal = vetores_gab_por_prop[nome_alvo_gab]
-
-    # 2. Expande todas as propriedades da AST candidata e executa nos cenários
+    # 2. Expande todas as propriedades da AST candidata e prepara cenários (base + fronteira)
     props_cand_map = {p["nome"]: p.get("expressao") for p in props_cand if "nome" in p}
     arvores_cand = {
         nome: expandir_e_normalizar_expressao(expr, props_cand_map, mapa_sensores)
         for nome, expr in props_cand_map.items()
     }
 
+    cenarios_efetivos = list(cenarios)
+    if gabarito.get("dominio") != "custo_operacional":
+        cenarios_efetivos.extend(
+            gerar_cenarios_fronteira_automaticos(cenarios, arvore_gab_principal, arvores_cand)
+        )
+
+    # Executa o gabarito em todos os cenários (base + fronteira)
+    vetores_gab_por_prop = {}
+    for cenario in cenarios_efetivos:
+        res_gab = executar_ast_completa_no_cenario(gabarito["ast_padrao"], cenario["twins"])
+        for k, v in res_gab.items():
+            vetores_gab_por_prop.setdefault(k, []).append(v)
+    vetor_gab_principal = vetores_gab_por_prop[nome_alvo_gab]
+
     vetores_cand_por_prop = {}
-    for cenario in cenarios:
+    for cenario in cenarios_efetivos:
         res_cand = executar_ast_completa_no_cenario(ast_candidata, cenario["twins"])
         for k, v in res_cand.items():
             vetores_cand_por_prop.setdefault(k, []).append(v)
