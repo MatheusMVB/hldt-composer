@@ -329,10 +329,15 @@ def expandir_e_normalizar_expressao(expr, props_por_nome, mapa_sensores=None, vi
     if isinstance(expr, dict):
         if "funcao" in expr:
             func = expr["funcao"]
-            args = [
-                expandir_e_normalizar_expressao(a, props_por_nome, mapa_sensores, visitados)
-                for a in expr.get("argumentos", [])
-            ]
+            args = []
+            def _expandir_arg(a):
+                if isinstance(a, list):
+                    for sub in a:
+                        _expandir_arg(sub)
+                else:
+                    args.append(expandir_e_normalizar_expressao(a, props_por_nome, mapa_sensores, visitados))
+            for a in expr.get("argumentos", []):
+                _expandir_arg(a)
             return canonicalizar_no({"funcao": func, "argumentos": args})
         if "virtual" in expr:
             nome_v = expr["virtual"]
@@ -356,6 +361,12 @@ def expandir_e_normalizar_expressao(expr, props_por_nome, mapa_sensores=None, vi
                 except ValueError:
                     return {"literal": val}
             return {"literal": val}
+
+    if isinstance(expr, list):
+        return [
+            expandir_e_normalizar_expressao(item, props_por_nome, mapa_sensores, visitados)
+            for item in expr
+        ]
 
     if isinstance(expr, str):
         s = expr.strip()
@@ -624,6 +635,9 @@ def avaliar_expressao_em_contexto(expr, contexto, instante=1700000000.0):
                 vals = contexto[prop_curta]
                 return vals[0] if len(vals) == 1 else vals
             raise KeyError(f"Sensor canônico ausente: {s}")
+
+    if isinstance(expr, list):
+        return [avaliar_expressao_em_contexto(item, contexto, instante) for item in expr]
 
     if isinstance(expr, str):
         if expr in contexto:

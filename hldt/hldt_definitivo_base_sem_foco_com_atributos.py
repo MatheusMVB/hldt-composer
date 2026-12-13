@@ -509,6 +509,9 @@ def avaliar_expressao(expressao, contexto):
             return float(resultado) if resultado is not None else 0.0
         raise ValueError(f"Função desconhecida na AST: '{func_name}'")
 
+    elif isinstance(expressao, list):
+        return [avaliar_expressao(item, contexto) for item in expressao]
+
     elif isinstance(expressao, str):
         if expressao in contexto:
             valores = contexto[expressao]
